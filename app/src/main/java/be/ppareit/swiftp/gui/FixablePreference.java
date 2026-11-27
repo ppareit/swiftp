@@ -48,6 +48,10 @@ public class FixablePreference extends Preference {
         notifyChanged();
     }
 
+    public boolean isShowingFix() {
+        return mShowFix;
+    }
+
     @Override
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);

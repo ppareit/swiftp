@@ -2,6 +2,8 @@
 
 package be.ppareit.swiftp.gui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -14,6 +16,7 @@ import androidx.fragment.app.Fragment
 import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
 import be.ppareit.swiftp.Util
+import be.ppareit.swiftp.utils.DocumentTreePicker
 import be.ppareit.swiftp.utils.LegacyStoragePermission
 import be.ppareit.swiftp.utils.StorageAccessMode
 import be.ppareit.swiftp.utils.StorageAccessModeStore
@@ -28,8 +31,13 @@ import be.ppareit.swiftp.utils.StorageProbe
  */
 class FullAccessRequest(
     private val fragment: Fragment,
-    private val onAnswered: (granted: Boolean) -> Unit,
+    private val onAnswered: OnAnswered,
 ) {
+
+    /** A fun interface rather than a function type, so a Java lambda needs no Unit. */
+    fun interface OnAnswered {
+        fun onAnswered(granted: Boolean)
+    }
 
     // A settings screen always answers RESULT_CANCELED, so only coming back counts
     private val settings = fragment.registerForActivityResult(
@@ -52,7 +60,11 @@ class FullAccessRequest(
         if (StorageProbe.hasFullSdCardAccess()) {
             answer(true)
         } else if (LegacyStoragePermission.usesSettingsGrant()) {
-            settings.launch(LegacyStoragePermission.settingsIntent(fragment.requireContext()))
+            try {
+                settings.launch(LegacyStoragePermission.settingsIntent(fragment.requireContext()))
+            } catch (e: ActivityNotFoundException) {
+                openAppSettings() // some TV builds lack the special access screen
+            }
         } else if (androidWillNotAskAgain())
             openAppSettings() // is the only thing we can do and hope the users finds storage
         else
@@ -98,12 +110,16 @@ class FullAccessRequest(
     }
 
     private fun openAppSettings() {
-        settings.launch(
-            Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", fragment.requireContext().packageName, null),
+        try {
+            settings.launch(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", fragment.requireContext().packageName, null),
+                )
             )
-        )
+        } catch (e: ActivityNotFoundException) {
+            answer(false)
+        }
     }
 
     private fun checkGrant() {
@@ -119,6 +135,17 @@ class FullAccessRequest(
             StorageAccessModeStore.select(StorageAccessMode.ALL_FILES)
             FsService.restart()
         }
-        onAnswered(granted)
+        onAnswered.onAnswered(granted)
+    }
+
+    companion object {
+        /**
+         * Whether full access is all there is to ask for, so a FIX can ask for it straight
+         * away: it was chosen before and Android's permission went, or no folder can be picked.
+         */
+        @JvmStatic
+        fun isOnlyChoice(context: Context): Boolean =
+            StorageAccessModeStore.current() == StorageAccessMode.ALL_FILES
+                    || !DocumentTreePicker.isAvailable(context)
     }
 }

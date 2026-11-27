@@ -105,6 +105,10 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private Handler mHandler = new Handler();
 
+    // For a FIX that has nothing to choose, Storage access is not needed to ask
+    private final FullAccessRequest fullAccess =
+            new FullAccessRequest(this, granted -> updateAllowedFoldersPref());
+
     /** How long the reason a start failed stays in the switch summary. */
     private static final long FAILURE_SHOWN_MS = 10_000;
 
@@ -208,11 +212,16 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             });
         }
 
-        Preference allowedFoldersPref = findPref("allowed_folders");
+        FixablePreference allowedFoldersPref = findPref("allowed_folders");
         if (allowedFoldersPref != null) {
             updateAllowedFoldersPref();
             allowedFoldersPref.setOnPreferenceClickListener((preference) -> {
-                startActivity(new Intent(getActivity(), AllowedFoldersActivity.class));
+                if (allowedFoldersPref.isShowingFix()
+                        && FullAccessRequest.isOnlyChoice(requireContext())) {
+                    fullAccess.launch();
+                } else {
+                    startActivity(new Intent(getActivity(), AllowedFoldersActivity.class));
+                }
                 return true;
             });
         }
@@ -967,7 +976,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             allowedFoldersPref.setSummary(TextUtils.join(", ", names));
         } else if (mode == StorageAccessMode.ALL_FILES && Util.hasFullSdCardAccess()) {
             allowedFoldersPref.setSummary(R.string.allowed_folders_full_access);
-        } else if (mode == StorageAccessMode.ALL_FILES) {
+        } else if (FullAccessRequest.isOnlyChoice(requireContext())) {
             allowedFoldersPref.setSummary(R.string.allowed_folders_allow_access);
             nothingIsShared = true;
         } else if (mode == StorageAccessMode.SELECTED_FOLDERS) {

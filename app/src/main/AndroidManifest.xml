@@ -43,6 +43,10 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
         <intent>
             <action android:name="com.twofortyfouram.locale.intent.action.REQUEST_QUERY" />
         </intent>
+        <!-- Checked to tell a real folder picker from the stub on Google TV -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+        </intent>
         <!-- Checked to decide whether to offer the store version -->
         <package android:name="com.android.vending" />
         <package android:name="com.google.market" />

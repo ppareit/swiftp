@@ -23,6 +23,7 @@ import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
 import be.ppareit.swiftp.users.UserStore
 import be.ppareit.swiftp.utils.AllowedFolders
+import be.ppareit.swiftp.utils.DocumentTreePicker
 import be.ppareit.swiftp.utils.StorageAccessMode
 import be.ppareit.swiftp.utils.StorageAccessModeStore
 import be.ppareit.swiftp.utils.StorageProbe
@@ -41,6 +42,7 @@ class AllowedFoldersFragment : Fragment() {
     private lateinit var allFilesButton: Button
     private lateinit var safButton: Button
     private lateinit var addButton: FloatingActionButton
+    private lateinit var explanation: TextView
 
     private val fullAccess = FullAccessRequest(this) { refresh() }
     private val picker = registerForActivityResult(
@@ -61,6 +63,7 @@ class AllowedFoldersFragment : Fragment() {
         allFilesButton = root.findViewById(R.id.allowed_folders_all_files_btn)
         safButton = root.findViewById(R.id.allowed_folders_saf_btn)
         addButton = root.findViewById(R.id.allowed_folders_add_btn)
+        explanation = root.findViewById(R.id.allowed_folders_explanation)
 
         allFilesButton.setOnClickListener { fullAccess.launch() }
         safButton.setOnClickListener { chooseSelectedFolders() }
@@ -110,9 +113,16 @@ class AllowedFoldersFragment : Fragment() {
         )
         safButton.isEnabled = !safIsActive
 
+        // Folders granted before still work without a picker, so keep them manageable
+        val hasPicker = DocumentTreePicker.isAvailable(requireContext())
+        safCard.visibility =
+            if (hasPicker || AllowedFolders.hasSavedFolders()) View.VISIBLE else View.GONE
+        // Without a picker there is one card and nothing to choose
+        explanation.visibility = if (hasPicker) View.VISIBLE else View.GONE
+
         selectedHeading.visibility = if (safIsActive) View.VISIBLE else View.GONE
         folderList.visibility = if (safIsActive) View.VISIBLE else View.GONE
-        addButton.visibility = if (safIsActive) View.VISIBLE else View.GONE
+        addButton.visibility = if (safIsActive && hasPicker) View.VISIBLE else View.GONE
         showFolders(AllowedFolders.all())
     }
 
@@ -145,6 +155,8 @@ class AllowedFoldersFragment : Fragment() {
     }
 
     private fun openPicker() {
+        // The TV stub would only toast and cancel
+        if (!DocumentTreePicker.isAvailable(requireContext())) return
         picker.launch(null)
     }
 
