@@ -2,12 +2,9 @@
 
 package be.ppareit.swiftp.gui
 
-import android.app.Activity
 import android.app.AlertDialog
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 
@@ -23,10 +21,8 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
-import be.ppareit.swiftp.Util
 import be.ppareit.swiftp.users.UserStore
 import be.ppareit.swiftp.utils.AllowedFolders
-import be.ppareit.swiftp.utils.LegacyStoragePermission
 import be.ppareit.swiftp.utils.StorageAccessMode
 import be.ppareit.swiftp.utils.StorageAccessModeStore
 import be.ppareit.swiftp.utils.StorageProbe
@@ -45,7 +41,11 @@ class AllowedFoldersFragment : Fragment() {
     private lateinit var allFilesButton: Button
     private lateinit var safButton: Button
     private lateinit var addButton: FloatingActionButton
-    private var waitingForSettingsGrant = false
+
+    private val fullAccess = FullAccessRequest(this) { refresh() }
+    private val picker = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { treeUri -> if (treeUri != null) onFolderPicked(treeUri) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -62,31 +62,15 @@ class AllowedFoldersFragment : Fragment() {
         safButton = root.findViewById(R.id.allowed_folders_saf_btn)
         addButton = root.findViewById(R.id.allowed_folders_add_btn)
 
-        waitingForSettingsGrant = savedInstanceState?.getBoolean(WAITING_FOR_SETTINGS) ?: false
-        allFilesButton.setOnClickListener { askForFullAccess() }
+        allFilesButton.setOnClickListener { fullAccess.launch() }
         safButton.setOnClickListener { chooseSelectedFolders() }
         addButton.setOnClickListener { openPicker() }
 
         return root
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean(WAITING_FOR_SETTINGS, waitingForSettingsGrant)
-        super.onSaveInstanceState(outState)
-    }
-
     override fun onResume() {
         super.onResume()
-        if (waitingForSettingsGrant) {
-            waitingForSettingsGrant = false
-            Util.resetScoped()
-            if (LegacyStoragePermission.isGranted(requireContext())
-                && StorageProbe.hasFullSdCardAccess()
-            ) {
-                activateAllFiles()
-                return
-            }
-        }
         refresh()
     }
 
@@ -160,86 +144,11 @@ class AllowedFoldersFragment : Fragment() {
         }
     }
 
-    /**
-     * Modern Android opens its special-access screen. Older versions use the old storage
-     * permission, which has to cope with a permanently denied dialog:
-     *    - on a device that grants it, it serves the whole card
-     *    - it has to cope with a permission that was denied, Android then
-     *      shows no dialog at all and answers always denied, so the app
-     *      info screen is the only place left to repair it.
-     */
-    private fun askForFullAccess() {
-        if (StorageProbe.hasFullSdCardAccess()) {
-            activateAllFiles()
-        } else if (LegacyStoragePermission.usesSettingsGrant()) {
-            waitingForSettingsGrant = true
-            startActivity(LegacyStoragePermission.settingsIntent(requireContext()))
-        } else if (androidWillNotAskAgain())
-            openAppSettings() // is the only thing we can do and hope the users finds storage
-        else
-            requestPermissions(LegacyStoragePermission.PERMISSIONS, REQUEST_STORAGE_PERMISSION)
-    }
-
-    /**
-     * Whether a tap would bring up no dialog at all, which is the state the app info screen is
-     * for. Android has three states here and only two signals for them:
-     *
-     * asked before | shouldShowRequestPermissionRationale | what it means
-     * -------------|--------------------------------------|---------------------------------------
-     * no           | false                                | the dialog will appear
-     * yes          | true                                 | denied once, it will appear again
-     * yes          | false                                | denied for good, it will never appear
-     *
-     * In that last state requestPermissions shows nothing and answers denied
-     */
-    private fun androidWillNotAskAgain() = LegacyStoragePermission.wasRequested()
-            && !shouldShowRequestPermissionRationale(LegacyStoragePermission.PERMISSIONS[0])
-
-    @Deprecated("The rest of this app is on the same API; moving one screen would not help.")
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray,
-    ) {
-        if (requestCode != REQUEST_STORAGE_PERMISSION) return
-        if (LegacyStoragePermission.onResult(grantResults)) {
-            activateAllFiles()
-        } else if (grantResults.isNotEmpty() && androidWillNotAskAgain()) {
-            Toast.makeText(
-                requireContext(),
-                R.string.allowed_folders_permission_blocked,
-                Toast.LENGTH_LONG,
-            ).show()
-            openAppSettings()
-        }
-        refresh()
-    }
-
-    private fun activateAllFiles() {
-        StorageAccessModeStore.select(StorageAccessMode.ALL_FILES)
-        FsService.restart()
-        refresh()
-    }
-
-    private fun openAppSettings() {
-        waitingForSettingsGrant = true
-        startActivity(
-            Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", requireContext().packageName, null),
-            )
-        )
-    }
-
     private fun openPicker() {
-        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), ACTION_OPEN_DOCUMENT_TREE)
+        picker.launch(null)
     }
 
-    @Deprecated("The rest of this app is on the same API; moving one screen would not help.")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != ACTION_OPEN_DOCUMENT_TREE || resultCode != Activity.RESULT_OK) return
-        val treeUri = data?.data ?: return
+    private fun onFolderPicked(treeUri: Uri) {
         if (!AllowedFolders.takeGrant(requireContext(), treeUri)) {
             Toast.makeText(
                 requireContext(),
@@ -287,11 +196,5 @@ class AllowedFoldersFragment : Fragment() {
                 FsService.checkUsersAvailable()
             }
             .show()
-    }
-
-    companion object {
-        private const val ACTION_OPEN_DOCUMENT_TREE = 94
-        private const val REQUEST_STORAGE_PERMISSION = 95
-        private const val WAITING_FOR_SETTINGS = "waiting_for_settings_grant"
     }
 }
