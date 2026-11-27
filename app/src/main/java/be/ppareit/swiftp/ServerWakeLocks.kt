@@ -46,7 +46,7 @@ class ServerWakeLocks(
     private val powerManager =
         context.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
     private val wifiManager =
-        context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager?
     private val handler = Handler(Looper.getMainLooper())
     private val delayedRelease = Runnable { releaseIfIdle() }
 
@@ -144,7 +144,7 @@ class ServerWakeLocks(
                 acquire()
             }
         }
-        if (wifiLock == null) {
+        if (wifiLock == null && wifiManager != null) {
             Log.d(TAG, "acquire: Taking wifi lock")
             wifiLock = if (Build.VERSION.SDK_INT >= 29) {
                 // Low is forced starting in Android 14 and starts use at Android 10.
