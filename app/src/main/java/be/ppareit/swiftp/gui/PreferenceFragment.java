@@ -393,7 +393,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         if (certKeystore != null) {
             certKeystore.setOnPreferenceChangeListener((preference, newValue) -> {
                 if ((boolean) newValue) {
-                    startIntentForCertificateFile(PICK_CERT_FILE_JKS);
+                    return startIntentForCertificateFile(PICK_CERT_FILE_JKS);
                 } else {
                     FTPSSockets.deleteKeyStore();
                     certKeystore.setSummary(getString(R.string.found_x));
@@ -423,7 +423,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         if (certTrustStore != null) {
             certTrustStore.setOnPreferenceChangeListener((preference, newValue) -> {
                 if ((boolean) newValue) {
-                    startIntentForCertificateFile(PICK_CERT_FILE_BKS);
+                    return startIntentForCertificateFile(PICK_CERT_FILE_BKS);
                 } else {
                     FTPSSockets.deleteTrustStore();
                     certTrustStore.setSummary(getString(R.string.found_x));
@@ -763,12 +763,19 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     /*
      * Opens the Android file picker for importing the user provided TLS certificate.
+     * Returns false when there is no picker to open, a TV may have none.
      * */
-    private void startIntentForCertificateFile(int requestCode) {
+    private boolean startIntentForCertificateFile(int requestCode) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        startActivityForResult(intent, requestCode);
+        try {
+            startActivityForResult(intent, requestCode);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Cat.e("No document picker to import a certificate with");
+            return false;
+        }
     }
 
     /**
