@@ -283,6 +283,11 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             // FTPS needs an imported certificate, and a TV has no document picker to import it
             ftpsCategory.setVisible(!Tv.isTv(requireContext()));
         }
+        Preference implicitPortPref = findPref("portNumImplicit");
+        if (implicitPortPref != null) {
+            // The FTPS port sits with the other ports, it goes with FTPS
+            implicitPortPref.setVisible(!Tv.isTv(requireContext()));
+        }
 
         TwoStatePreference serverNotificationPref = findPref("show_server_notification");
         if (serverNotificationPref != null) {
