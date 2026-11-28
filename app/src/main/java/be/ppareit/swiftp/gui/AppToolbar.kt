@@ -55,7 +55,7 @@ object AppToolbar {
         }
 
         private fun sendFeedback() {
-            val to = "pieter.pareit@gmail.com"
+            val to = activity.getString(R.string.feedback_address)
             val subject = "FTP Server feedback"
             val message = "Device: " + Build.MODEL + "\n" +
                     "Android version: " + Build.VERSION.RELEASE + "-" + Build.VERSION.SDK_INT + "\n" +

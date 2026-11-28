@@ -120,11 +120,33 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
             </LinearLayout>
 
             <TextView
+                android:id="@+id/about_url"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="5dp"
                 android:autoLink="web"
                 android:text="@string/app_url" />
+
+            <LinearLayout
+                android:id="@+id/about_feedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    android:text="@string/about_feedback_title"
+                    android:textStyle="bold|italic" />
+
+                <TextView
+                    android:id="@+id/about_feedback_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="5dp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -140,6 +162,7 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                 android:text="@string/about_license_name" />
 
             <TextView
+                android:id="@+id/about_license_url"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="5dp"
