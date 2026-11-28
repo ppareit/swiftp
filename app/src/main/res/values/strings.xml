@@ -231,6 +231,8 @@ https://github.com/ppareit/swiftp/issues .\n\n
     <string name="keep_awake_just_change">Just change</string>
     <string name="keep_awake_change_and_report">Change and report</string>
     <string name="keep_awake_report_no_browser">No browser found to open GitHub</string>
+    <string name="keep_awake_note_tv">It is advised not to change this option, because keeping the device awake costs power and Never works on almost every device. Change it only if the server stops answering while the TV is in standby.</string>
+    <string name="keep_awake_change">Change</string>
 
     <!-- Allowed folders: which parts of storage the server may serve -->
     <!-- The ellipsis marks the settings entry that opens a screen; the screen's own title

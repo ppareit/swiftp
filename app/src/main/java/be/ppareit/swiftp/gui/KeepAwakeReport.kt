@@ -29,6 +29,7 @@ import android.widget.Toast
 import be.ppareit.swiftp.BuildConfig
 import be.ppareit.swiftp.KeepAwake
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.Tv
 
 /**
  * Asks before keep device awake leaves never, and offers a GitHub issue when it does.
@@ -40,6 +41,16 @@ object KeepAwakeReport {
     /** Runs [change] only if the user goes ahead; dismissing the dialog keeps never. */
     @JvmStatic
     fun confirmLeavingNever(context: Context, mode: KeepAwake, change: Runnable) {
+        if (Tv.isTv(context)) {
+            // A TV has no browser for the report, so it gets the advice only
+            AlertDialog.Builder(context)
+                .setTitle(R.string.keep_awake_title)
+                .setMessage(R.string.keep_awake_note_tv)
+                .setPositiveButton(R.string.keep_awake_keep_never, null)
+                .setNegativeButton(R.string.keep_awake_change) { _, _ -> change.run() }
+                .show()
+            return
+        }
         AlertDialog.Builder(context)
             .setTitle(R.string.keep_awake_report_title)
             .setMessage(R.string.keep_awake_report_message)
@@ -68,7 +79,7 @@ object KeepAwakeReport {
         .appendQueryParameter("body", issueBody(mode))
         .build()
 
-    /** The same details, in the same form, as the feedback mail in [Menu]. */
+    /** The same details, in the same form, as the feedback mail in [AppToolbar]. */
     @JvmStatic
     fun issueBody(mode: KeepAwake): String = listOf(
         "Device: ${device()}",
