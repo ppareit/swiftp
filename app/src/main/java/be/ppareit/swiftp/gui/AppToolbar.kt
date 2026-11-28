@@ -15,9 +15,12 @@ import androidx.core.view.MenuProvider
 
 import be.ppareit.swiftp.BuildConfig
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.Tv
 
 /**
  * The toolbar every screen shares: its title, the up arrow and the menu.
+ *
+ * On a TV it is a title bar only: a remote cannot reach the up arrow or the menu.
  *
  * Up itself is left to AppCompat, which goes to the parentActivityName from the manifest.
  */
@@ -28,12 +31,12 @@ object AppToolbar {
     fun install(activity: AppCompatActivity, showUp: Boolean = true) {
         activity.setSupportActionBar(activity.findViewById(R.id.my_toolbar))
         showUp(activity, showUp)
-        activity.addMenuProvider(AppMenu(activity), activity)
+        if (!Tv.isTv(activity)) activity.addMenuProvider(AppMenu(activity), activity)
     }
 
     @JvmStatic
     fun showUp(activity: AppCompatActivity, show: Boolean) {
-        activity.supportActionBar?.setDisplayHomeAsUpEnabled(show)
+        activity.supportActionBar?.setDisplayHomeAsUpEnabled(show && !Tv.isTv(activity))
     }
 
     private class AppMenu(private val activity: AppCompatActivity) : MenuProvider {
