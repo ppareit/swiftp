@@ -88,6 +88,7 @@ import be.ppareit.swiftp.utils.FTPSSockets;
 import be.ppareit.swiftp.utils.LegacyStoragePermission;
 import be.ppareit.swiftp.utils.StorageAccessMode;
 import be.ppareit.swiftp.utils.StorageAccessModeStore;
+import be.ppareit.swiftp.utils.Tv;
 
 import be.ppareit.swiftp.utils.Logging;
 
@@ -279,6 +280,8 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
         TwoStatePreference serverNotificationPref = findPref("show_server_notification");
         if (serverNotificationPref != null) {
+            // no notification shade on TV, so don't show request
+            serverNotificationPref.setVisible(!Tv.isTv(requireContext()));
             serverNotificationPref.setOnPreferenceChangeListener((preference, newValue) -> {
                 onServerNotificationToggled();
                 // Never flip on the tap alone, the system decides and onResume shows it
