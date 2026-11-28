@@ -278,6 +278,12 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             });
         }
 
+        Preference ftpsCategory = findPref("ftps");
+        if (ftpsCategory != null) {
+            // FTPS needs an imported certificate, and a TV has no document picker to import it
+            ftpsCategory.setVisible(!Tv.isTv(requireContext()));
+        }
+
         TwoStatePreference serverNotificationPref = findPref("show_server_notification");
         if (serverNotificationPref != null) {
             // no notification shade on TV, so don't show request

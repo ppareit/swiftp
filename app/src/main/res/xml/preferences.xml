@@ -138,6 +138,7 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
             </PreferenceCategory>
 
             <PreferenceCategory
+                android:key="ftps"
                 android:title="@string/ftps_title"
                 app:iconSpaceReserved="false">
 
