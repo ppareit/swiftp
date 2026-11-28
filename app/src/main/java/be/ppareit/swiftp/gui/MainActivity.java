@@ -21,8 +21,6 @@ package be.ppareit.swiftp.gui;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuInflater;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
@@ -47,7 +45,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.main_layout);
-        setSupportActionBar(findViewById(R.id.my_toolbar));
+        AppToolbar.install(this, false);
         syncUpArrowWithBackStack();
 
         if (App.isFreeVersion() && App.isPaidVersionInstalled()) {
@@ -68,20 +66,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.menu, menu);
-        return true;
-    }
-
-    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             getSupportFragmentManager().popBackStack();
             return true;
         }
-        new be.ppareit.swiftp.gui.Menu().init(item, this);
-        return true;
+        return super.onOptionsItemSelected(item);
     }
 
     private void syncUpArrowWithBackStack() {
@@ -89,14 +79,8 @@ public class MainActivity extends AppCompatActivity {
                 new FragmentManager.FragmentLifecycleCallbacks() {
                     @Override
                     public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-                        showUpArrow(f.getTag() != null);
+                        AppToolbar.showUp(MainActivity.this, f.getTag() != null);
                     }
                 }, false);
-        showUpArrow(false);
-    }
-
-    private void showUpArrow(boolean show) {
-        if (getSupportActionBar() == null) return;
-        getSupportActionBar().setDisplayHomeAsUpEnabled(show);
     }
 }

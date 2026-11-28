@@ -4,15 +4,10 @@ package be.ppareit.swiftp.gui;
 
 import android.os.Bundle;
 
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.NavUtils;
 import androidx.core.text.PrecomputedTextCompat;
 import androidx.core.widget.TextViewCompat;
 
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.ViewTreeObserver;
@@ -38,13 +33,7 @@ public class LogActivity extends AppCompatActivity {
 
         setContentView(R.layout.logs_layout);
 
-        setSupportActionBar(findViewById(R.id.my_toolbar));
-
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setHomeButtonEnabled(true);
-            actionBar.setDisplayHomeAsUpEnabled(true);
-        }
+        AppToolbar.install(this);
 
         final TextView tv = findViewById(R.id.logs_textview);
         final ScrollView scrollView = findViewById(R.id.logs_scrollview);
@@ -125,23 +114,5 @@ public class LogActivity extends AppCompatActivity {
                 TextViewCompat.setPrecomputedText(v, ptc);
             });
         }).start();
-    }
-
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.menu, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            NavUtils.navigateUpFromSameTask(this);
-            return true;
-        }
-        new be.ppareit.swiftp.gui.Menu().init(item, this);
-        return true;
     }
 }
