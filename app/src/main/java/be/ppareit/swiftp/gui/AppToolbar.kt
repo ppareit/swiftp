@@ -2,13 +2,18 @@
 
 package be.ppareit.swiftp.gui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Build
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.widget.Toast
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 
+import be.ppareit.swiftp.BuildConfig
 import be.ppareit.swiftp.R
 
 /**
@@ -38,12 +43,35 @@ object AppToolbar {
         }
 
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-            // Up is not ours, AppCompat handles it after us
-            if (menuItem.itemId != R.id.action_feedback && menuItem.itemId != R.id.action_about) {
-                return false
+            when (menuItem.itemId) {
+                R.id.action_feedback -> sendFeedback()
+                R.id.action_about -> activity.startActivity(Intent(activity, AboutActivity::class.java))
+                else -> return false // up is not ours, AppCompat handles it after us
             }
-            be.ppareit.swiftp.gui.Menu().init(menuItem, activity)
             return true
+        }
+
+        private fun sendFeedback() {
+            val to = "pieter.pareit@gmail.com"
+            val subject = "FTP Server feedback"
+            val message = "Device: " + Build.MODEL + "\n" +
+                    "Android version: " + Build.VERSION.RELEASE + "-" + Build.VERSION.SDK_INT + "\n" +
+                    "Application: " + BuildConfig.APPLICATION_ID + " (" + BuildConfig.FLAVOR + ")\n" +
+                    "Application version: " + BuildConfig.VERSION_NAME + " - " + BuildConfig.VERSION_CODE + "\n" +
+                    "Feedback: \n_"
+
+            val emailIntent = Intent(Intent.ACTION_SEND)
+            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+            emailIntent.putExtra(Intent.EXTRA_SUBJECT, subject)
+            emailIntent.putExtra(Intent.EXTRA_TEXT, message)
+            emailIntent.setType("message/rfc822")
+
+            try {
+                activity.startActivity(emailIntent)
+                Toast.makeText(activity, R.string.use_english, Toast.LENGTH_LONG).show()
+            } catch (exception: ActivityNotFoundException) {
+                Toast.makeText(activity, R.string.unable_to_start_mail_client, Toast.LENGTH_LONG).show()
+            }
         }
     }
 }
