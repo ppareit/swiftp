@@ -42,7 +42,8 @@
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/ic_shared_dir"
                 android:drawableLeft="@drawable/ic_shared_dir"
-                android:focusable="false"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
                 android:gravity="center_vertical|start"
                 android:hint="@string/chroot_label"
                 android:maxLines="1"
@@ -71,7 +72,7 @@
                     android:layout_weight="1"
                     android:text="@string/anon_max_conn" />
 
-                <EditText
+                <be.ppareit.swiftp.gui.FieldEditText
                     android:id="@+id/anon_max"
                     android:layout_width="60dp"
                     android:layout_height="wrap_content"

@@ -14,7 +14,7 @@
         android:orientation="vertical"
         android:padding="10dp">
 
-        <EditText
+        <be.ppareit.swiftp.gui.FieldEditText
             android:id="@+id/user_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,7 +28,7 @@
             android:maxLines="1"
             tools:text="ftp" />
 
-        <EditText
+        <be.ppareit.swiftp.gui.FieldEditText
             android:id="@+id/user_password"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,7 +49,8 @@
             android:layout_height="wrap_content"
             android:drawableLeft="@drawable/ic_shared_dir"
             android:drawableStart="@drawable/ic_shared_dir"
-            android:focusable="false"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
             android:gravity="center_vertical|start"
             android:hint="@string/chroot_label"
             android:maxLines="1"
